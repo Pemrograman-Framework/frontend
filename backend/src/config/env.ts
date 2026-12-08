@@ -1,9 +1,8 @@
 import dotenv from 'dotenv'
-import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { resolve } from 'node:path'
 
 // Selalu baca backend/.env, tidak peduli terminal dibuka dari folder mana.
-dotenv.config({ path: resolve(dirname(fileURLToPath(import.meta.url)), '../../.env') })
+dotenv.config({ path: resolve(__dirname, '../../.env') })
 
 const port = Number(process.env.PORT || 4000)
 const mysqlPort = Number(process.env.MYSQL_PORT || 3306)

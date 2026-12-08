@@ -14,11 +14,14 @@ Saat pertama kali jalan, backend otomatis membuat database `anna_brew`, tabel, d
 ## Akun
 | Email | Password | Role | Keterangan |
 |---|---|---|---|
-| ayupatricia@gmail.com | Anna2026! | Manager | Login web (bisa ubah data) |
+| ayupatricia@gmail.com | Anna2026! | Manager | Login web (bisa ubah data dan password akun) |
 | aliyah@gmail.com | password123 | Staff Gudang | Login mobile; di web hanya bisa melihat |
 | helixa@gmail.com | password123 | Staff | |
 
-Akun baru dari halaman Kelola User mendapat password awal `Anna2026!` (ubah lewat `DEFAULT_USER_PASSWORD` di `backend/.env`). Hanya Manager/Admin yang boleh menambah/ubah/hapus data di web.
+Akun baru dari halaman Kelola User mendapat password awal `Anna2026!` (ubah lewat `DEFAULT_USER_PASSWORD` di `backend/.env`). Hanya Manager/Admin yang boleh menambah/ubah/hapus data dan mengganti password akun lain di web. Staff hanya dapat melihat daftar user; untuk mengganti passwordnya sendiri gunakan Lupa Password.
+
+## Email OTP
+Lupa Password mengirim OTP 4 digit yang berlaku 10 menit melalui SMTP. Isi `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, dan `SMTP_FROM` di `backend/.env` sesuai penyedia email Anda. Jangan commit kredensial SMTP.
 
 ## Aplikasi mobile
 Di `frontend/anna_brew/lib/config.dart` (project Flutter) alamat backend: emulator `http://10.0.2.2:4000`, HP fisik `http://IP-KOMPUTER:4000`.
@@ -32,4 +35,4 @@ Di `frontend/anna_brew/lib/config.dart` (project Flutter) alamat backend: emulat
 ## Catatan
 - Perubahan di web (supplier, produk, user, status PO, discrepancy) tersimpan ke MySQL dan langsung terlihat di aplikasi mobile, begitu juga sebaliknya (muat ulang halaman).
 - PPN 11% otomatis, sama dengan aplikasi mobile.
-- Lupa password di web masih simulasi (tidak ada layanan email); di mobile kode OTP tampil di terminal backend.
+- Lupa password mengirim OTP lewat SMTP; konfigurasi email diperlukan agar email dapat terkirim.

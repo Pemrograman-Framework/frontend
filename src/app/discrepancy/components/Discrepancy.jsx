@@ -2,23 +2,29 @@ import { useState } from 'react'
 import { ArrowLeft, Image, CheckCircle2, Eye } from 'lucide-react'
 import { Badge, Pager } from '../../components/ui/ui.jsx'
 import { rp } from '../../../data.js'
+import { apiBaseUrl } from '../../../lib/api.js'
 
 export default function Discrepancy({ c }) {
   const { db, set, go, notify, q, sub } = c
   const [page, setPage] = useState(1)
+  const [failedPhotoUrl, setFailedPhotoUrl] = useState('')
   const rows = db.discrepancies.filter((d) => JSON.stringify(d).toLowerCase().includes(q.toLowerCase()))
   const d = db.discrepancies.find((x) => x.id === sub)
   const upd = (st, msg) => { set('discrepancies', (l) => l.map((x) => (x.id === d.id ? { ...x, st } : x))); notify('Discrepancy diperbarui', `${d.id}: ${msg}`) }
 
   if (sub) {
     if (!d) return <><button className="btn" onClick={() => go('/discrepancy')}><ArrowLeft size={14} /> Kembali ke Daftar Discrepancy</button><p className="empty">Laporan discrepancy tidak ditemukan.</p></>
+    const photoUrl = d.foto ? new URL(d.foto, apiBaseUrl).toString() : ''
+    const photoContent = photoUrl && failedPhotoUrl !== photoUrl
+      ? <div className="photo photo-image"><img src={photoUrl} alt={`Bukti foto discrepancy ${d.id}`} onError={() => setFailedPhotoUrl(photoUrl)} /></div>
+      : <div className="photo"><Image size={22} />{photoUrl ? 'Foto bukti gagal dimuat' : 'Foto bukti belum dilampirkan'}</div>
     return (
       <>
         <div className="discrepancy-top"><button className="btn" onClick={() => go('/discrepancy')}><ArrowLeft size={14} /> Kembali ke Daftar Discrepancy</button><Badge t={d.st} /></div>
         <div className="card pad detail discrepancy-detail">
           <div className="between"><h4>Detail Discrepancy</h4><small className="muted">ID Laporan: {d.id} · {d.po}</small></div>
           <div className="grid2">
-            <div><h5>Foto Bukti Masalah</h5><div className="photo"><Image size={22} />Foto bukti belum dilampirkan</div></div>
+            <div><h5>Foto Bukti Masalah</h5>{photoContent}</div>
             <div><h5>Deskripsi Masalah</h5><p className="notebox">{d.desc}</p></div>
           </div>
           <h5>Informasi Laporan</h5>

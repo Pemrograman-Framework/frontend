@@ -1,4 +1,7 @@
+'use client'
+
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
+import { createPortal } from 'react-dom'
 
 export const Brand = ({ light }) => (
   <div className={`brand ${light ? 'brand-light' : ''}`}><img src="/anna-brew-logo.png" alt="Anna Brew — Purchase Order Management System" /></div>
@@ -7,13 +10,16 @@ const tone = { Selesai: 'green', Aktif: 'green', 'Sedang Dikirim': 'blue', 'Menu
 export const Badge = ({ t }) => <span className={`badge ${tone[t] || 'gray'}`}>{t}</span>
 
 export function Modal({ title, sub, onClose, children, w = 440 }) {
-  return (
+  if (typeof document === 'undefined') return null
+
+  return createPortal(
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal" style={{ width: w }}>
         <div className="mhead"><div><h3>{title}</h3>{sub && <p>{sub}</p>}</div><button className="icon" onClick={onClose}><X size={16} /></button></div>
         <div className="mbody">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 export function Pager({ page, total, per = 5, set, label = 'entri' }) {

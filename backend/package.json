@@ -2,5 +2,14 @@
   "name": "anna-brew-backend",
   "private": true,
   "type": "commonjs",
-  "description": "Backend Express + MySQL. Dependensi dipasang dari package.json di root project (npm install sekali saja)."
+  "description": "Backend Express + MySQL.",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.24.6",
+    "nodemailer": "^10.6.4"
+  }
 }

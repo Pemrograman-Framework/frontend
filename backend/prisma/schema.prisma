@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String    @db.VarChar(100)
+  email        String    @unique @db.VarChar(150)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  role         String    @default("Staff Gudang") @db.VarChar(60)
+  location     String    @default("Kantor Pusat") @db.VarChar(100)
+  status       String    @default("Aktif") @db.VarChar(20)
+  otpCode      String?   @map("otp_code") @db.VarChar(10)
+  otpExpiresAt DateTime? @map("otp_expires_at") @db.DateTime(0)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+
+  @@map("users")
+}
+
+model Supplier {
+  id             Int             @id @default(autoincrement())
+  name           String          @db.VarChar(150)
+  email          String?         @db.VarChar(150)
+  phone          String?         @db.VarChar(40)
+  address        String?         @db.VarChar(255)
+  code           String?         @db.VarChar(30)
+  city           String?         @db.VarChar(100)
+  status         String          @default("Aktif") @db.VarChar(20)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamp(0)
+  products       Product[]
+  purchaseOrders PurchaseOrder[]
+
+  @@map("suppliers")
+}
+
+model Product {
+  id         Int                 @id @default(autoincrement())
+  supplierId Int                 @map("supplier_id")
+  name       String              @db.VarChar(150)
+  sku        String              @unique @db.VarChar(50)
+  unit       String              @default("kg") @db.VarChar(20)
+  price      Decimal             @default(0) @db.Decimal(14, 2)
+  imageUrl   String?             @map("image_url") @db.VarChar(500)
+  category   String              @default("Green Bean") @db.VarChar(60)
+  stock      Decimal             @default(0) @db.Decimal(14, 2)
+  createdAt  DateTime            @default(now()) @map("created_at") @db.Timestamp(0)
+  supplier   Supplier            @relation(fields: [supplierId], references: [id])
+  orderItems PurchaseOrderItem[]
+
+  @@map("products")
+}
+
+model PurchaseOrder {
+  id            Int                 @id @default(autoincrement())
+  poNumber      String              @unique @map("po_number") @db.VarChar(30)
+  supplierId    Int                 @map("supplier_id")
+  createdBy     Int?                @map("created_by")
+  status        String              @default("pending") @db.VarChar(20)
+  subtotal      Decimal             @default(0) @db.Decimal(14, 2)
+  tax           Decimal             @default(0) @db.Decimal(14, 2)
+  total         Decimal             @default(0) @db.Decimal(14, 2)
+  orderedAt     DateTime            @default(now()) @map("ordered_at") @db.DateTime(0)
+  expectedAt    DateTime?           @map("expected_at") @db.Date
+  supplier      Supplier            @relation(fields: [supplierId], references: [id])
+  items         PurchaseOrderItem[]
+  logs          PurchaseOrderLog[]
+  discrepancies Discrepancy[]
+
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderItem {
+  id              Int           @id @default(autoincrement())
+  poId            Int           @map("po_id")
+  productId       Int           @map("product_id")
+  quantity        Int
+  unitPrice       Decimal       @map("unit_price") @db.Decimal(14, 2)
+  subtotal        Decimal       @db.Decimal(14, 2)
+  receivedGood    Int           @default(0) @map("received_good")
+  receivedDamaged Int           @default(0) @map("received_damaged")
+  purchaseOrder   PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  product         Product       @relation(fields: [productId], references: [id])
+  discrepancies   Discrepancy[]
+
+  @@map("purchase_order_items")
+}
+
+model PurchaseOrderLog {
+  id            Int           @id @default(autoincrement())
+  poId          Int           @map("po_id")
+  userId        Int?          @map("user_id")
+  action        String        @db.VarChar(40)
+  note          String?       @db.VarChar(255)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamp(0)
+  purchaseOrder PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+
+  @@map("purchase_order_logs")
+}
+
+model Discrepancy {
+  id            Int               @id @default(autoincrement())
+  discNumber    String            @unique @map("disc_number") @db.VarChar(30)
+  poId          Int               @map("po_id")
+  poItemId      Int               @map("po_item_id")
+  type          String            @db.VarChar(40)
+  qtyProblem    Int               @map("qty_problem")
+  qtyGood       Int               @default(0) @map("qty_good")
+  description   String?           @db.VarChar(500)
+  photoName     String?           @map("photo_name") @db.VarChar(200)
+  photoData     Bytes?            @map("photo_data") @db.MediumBlob
+  photoMimeType String?           @map("photo_mime_type") @db.VarChar(30)
+  status        String            @default("submitted") @db.VarChar(20)
+  reportedBy    Int?              @map("reported_by")
+  loss          Decimal?          @db.Decimal(14, 2)
+  qtyLabel      String?           @map("qty_label") @db.VarChar(100)
+  reportedLabel String?           @map("reported_label") @db.VarChar(100)
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamp(0)
+  purchaseOrder PurchaseOrder     @relation(fields: [poId], references: [id], onDelete: Cascade)
+  orderItem     PurchaseOrderItem @relation(fields: [poItemId], references: [id], onDelete: Cascade)
+
+  @@map("discrepancies")
+}
+
+model AppMeta {
+  metaKey   String  @id @map("meta_key") @db.VarChar(50)
+  metaValue String? @map("meta_value") @db.VarChar(255)
+
+  @@map("app_meta")
+}

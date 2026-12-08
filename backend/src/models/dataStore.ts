@@ -1,6 +1,5 @@
 import { readFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import type { PoolConnection } from 'mysql2/promise'
 import { seed } from '../../../src/data.js'
 import { database } from '../config/database.js'
@@ -28,7 +27,7 @@ const writers: Record<CollectionName, CollectionWriter> = {
   discrepancies: replaceDiscrepancies,
 }
 
-const dataPath = resolve(dirname(fileURLToPath(import.meta.url)), '../../data/anna-brew.json')
+const dataPath = resolve(dirname(__filename), '../../data/anna-brew.json')
 let data: DataSet | undefined
 let initialization: Promise<void> | undefined
 let writeQueue = Promise.resolve()

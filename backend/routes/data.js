@@ -159,7 +159,10 @@ async function loadPos(onlyNumber) {
 
 async function loadDiscrepancies(onlyNumber) {
   const [rows] = await pool.query(
-    `SELECT d.*, po.po_number, s.name AS supplier_name, p.name AS product_name, p.unit, i.unit_price, u.name AS reporter
+    `SELECT d.id, d.disc_number, d.type, d.qty_problem, d.qty_good, d.description,
+            d.photo_name, d.photo_data IS NOT NULL AS has_photo_blob, d.status, d.reported_by,
+            d.loss, d.qty_label, d.reported_label, d.created_at,
+            po.po_number, s.name AS supplier_name, p.name AS product_name, p.unit, i.unit_price, u.name AS reporter
        FROM discrepancies d
        JOIN purchase_orders po ON po.id = d.po_id
        JOIN suppliers s ON s.id = po.supplier_id
@@ -181,7 +184,9 @@ async function loadDiscrepancies(onlyNumber) {
     rugi: d.loss != null ? Number(d.loss) : Number(d.qty_problem) * Number(d.unit_price),
     qty: d.qty_label || `${d.qty_problem} ${d.unit}`,
     by: d.reported_label || d.reporter || '-',
-    foto: uploads.exists(d.photo_name) ? '/uploads/' + d.photo_name : null,
+    foto: d.photo_name && (d.has_photo_blob || uploads.exists(d.photo_name))
+      ? '/uploads/' + d.photo_name
+      : null,
   }));
 }
 
@@ -194,7 +199,21 @@ router.get('/', wrap(async (req, res) => {
     loadUsers(),
     loadDiscrepancies(),
   ]);
-  res.json({ pos, suppliers, products, users, discrepancies });
+  res.json({ status: 'success', pos, suppliers, products, users, discrepancies });
+}));
+
+router.put('/users/:id/password', requireRole(...MANAGERS), wrap(async (req, res) => {
+  const id = Number(req.params.id);
+  const password = (req.body || {}).password;
+  if (!Number.isSafeInteger(id) || id < 1) throw httpError(404, 'User tidak ditemukan.');
+  if (typeof password !== 'string' || password.length < 8) {
+    throw httpError(422, 'Gunakan password minimal 8 karakter.');
+  }
+  const [rows] = await pool.query('SELECT id FROM users WHERE id=?', [id]);
+  if (!rows.length) throw httpError(404, 'User tidak ditemukan.');
+  const hash = await bcrypt.hash(password, 10);
+  await pool.query('UPDATE users SET password_hash=?, otp_code=NULL, otp_expires_at=NULL WHERE id=?', [hash, id]);
+  res.json({ status: 'success', message: 'Password user berhasil diubah.' });
 }));
 
 // ---------------------------------------------------------------- supplier

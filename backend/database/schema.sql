@@ -89,6 +89,8 @@ CREATE TABLE IF NOT EXISTS discrepancies (
   qty_good INT NOT NULL DEFAULT 0,
   description VARCHAR(500) NULL,
   photo_name VARCHAR(200) NULL,
+  photo_data MEDIUMBLOB NULL,
+  photo_mime_type VARCHAR(30) NULL,
   status VARCHAR(20) NOT NULL DEFAULT 'submitted',
   reported_by INT NULL,
   loss DECIMAL(14,2) NULL,

@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "esModuleInterop": true,
+    "allowJs": true,
+    "checkJs": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": [
+    "middleware/auth.js",
+    "prisma/client.js",
+    "prisma/user-repository.js",
+    "prisma/users.js",
+    "src/contracts/auth.ts",
+    "src/contracts/express.d.ts"
+  ]
+}

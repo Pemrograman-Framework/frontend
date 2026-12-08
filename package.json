@@ -10,26 +10,43 @@
     "dev:backend": "node --watch backend/server.js",
     "setup": "node backend/scripts/setup.js",
     "set-password": "node backend/scripts/set-password.js",
-    "build": "next build",
+    "postinstall": "npm run prisma:generate",
+    "build": "npm run prisma:generate && next build",
     "start": "concurrently -k -n WEB,API \"next start\" \"node backend/server.js\"",
     "start:backend": "node backend/server.js",
+    "test": "node --test",
     "lint": "oxlint",
+    "typecheck:backend": "npm run prisma:generate && tsc --noEmit --project backend/tsconfig.json && tsc --noEmit --project backend/tsconfig.auth.json",
+    "prisma:generate": "prisma generate --schema backend/prisma/schema.prisma && tsc --project backend/prisma/tsconfig.runtime.json",
+    "prisma:validate": "prisma validate --schema backend/prisma/schema.prisma",
     "preview": "next start"
   },
   "dependencies": {
+    "@prisma/adapter-mariadb": "7.10.1",
+    "@prisma/client": "7.10.1",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^1.52.0",
+    "mariadb": "3.5.5",
     "mysql2": "^3.24.6",
-    "next": "^16.4.0",
+    "next": "^16.5.1",
+    "nodemailer": "^10.6.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
     "concurrently": "^9.1.2",
-    "oxlint": "^1.81.0"
+    "oxlint": "^1.81.0",
+    "prisma": "7.10.1",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "effect": "3.22.1"
   }
 }

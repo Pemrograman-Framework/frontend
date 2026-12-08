@@ -36,11 +36,20 @@ export default function App() {
   const [q, setQ] = useState('')
   const [toast, setToast] = useState(null)
   const [bye, setBye] = useState(false)
+  useEffect(() => {
+    try {
+      window.localStorage.removeItem('ab-token')
+    } catch (error) {
+      console.error('Unable to clear legacy browser session token.', error)
+    }
+  }, [])
   useEffect(() => { if (toast) { const t = setTimeout(() => setToast(null), 4000); return () => clearTimeout(t) } }, [toast])
   useEffect(() => {
     if (!userLoaded || !user) return
     let active = true
-    fetch(`${apiBaseUrl}/data`, { credentials: 'include' })
+    fetch(`${apiBaseUrl}/data`, {
+      credentials: 'include',
+    })
       .then(async (response) => {
         if (response.status === 401) {
           setUser(null)
@@ -77,7 +86,9 @@ export default function App() {
     const response = await fetch(path, {
       method: op.method,
       credentials: 'include',
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      headers: {
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
       body: body ? JSON.stringify(body) : undefined,
     })
     if (response.status === 401) {
@@ -90,7 +101,9 @@ export default function App() {
   }
   const reload = async () => {
     try {
-      const response = await fetch(`${apiBaseUrl}/data`, { credentials: 'include' })
+      const response = await fetch(`${apiBaseUrl}/data`, {
+        credentials: 'include',
+      })
       if (!response.ok) return
       const data = await response.json()
       dbRef.current = data
@@ -130,7 +143,10 @@ export default function App() {
   }
   const notify = (title, msg) => setToast({ title, msg, id: Date.now() })
   const logout = () => {
-    fetch(`${apiBaseUrl}/auth/logout`, { method: 'POST', credentials: 'include' })
+    fetch(`${apiBaseUrl}/auth/logout`, {
+      method: 'POST',
+      credentials: 'include',
+    })
       .catch(() => {})
       .finally(() => { setDbLoaded(false); setUser(null); go('/') })
   }

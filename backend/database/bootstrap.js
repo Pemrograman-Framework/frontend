@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
 const bcrypt = require('bcryptjs');
+const connectionOptions = require('./connectionOptions');
 
 const DB = process.env.DB_NAME || 'anna_brew';
 const SEED_KEY = 'seed_v2';
@@ -17,7 +18,7 @@ const EXPECTED = {
   purchase_orders: ['id', 'po_number', 'supplier_id', 'created_by', 'status', 'subtotal', 'tax', 'total', 'ordered_at', 'expected_at'],
   purchase_order_items: ['id', 'po_id', 'product_id', 'quantity', 'unit_price', 'subtotal', 'received_good', 'received_damaged'],
   purchase_order_logs: ['id', 'po_id', 'user_id', 'action', 'note', 'created_at'],
-  discrepancies: ['id', 'disc_number', 'po_id', 'po_item_id', 'type', 'qty_problem', 'qty_good', 'description', 'photo_name', 'status', 'reported_by', 'loss', 'qty_label', 'reported_label', 'created_at'],
+  discrepancies: ['id', 'disc_number', 'po_id', 'po_item_id', 'type', 'qty_problem', 'qty_good', 'description', 'photo_name', 'photo_data', 'photo_mime_type', 'status', 'reported_by', 'loss', 'qty_label', 'reported_label', 'created_at'],
 };
 
 // Kolom tambahan untuk web. Ditambahkan otomatis bila tabel lama belum punya (data tidak berubah).
@@ -33,6 +34,8 @@ const MIGRATIONS = {
     ['stock', 'DECIMAL(14,2) NOT NULL DEFAULT 0'],
   ],
   discrepancies: [
+    ['photo_data', 'MEDIUMBLOB NULL'],
+    ['photo_mime_type', 'VARCHAR(30) NULL'],
     ['loss', 'DECIMAL(14,2) NULL'],
     ['qty_label', 'VARCHAR(100) NULL'],
     ['reported_label', 'VARCHAR(100) NULL'],
@@ -153,10 +156,7 @@ const USERS = [
 // ---------------------------------------------------------------- Proses
 async function bootstrap(log = console.log) {
   const conn = await mysql.createConnection({
-    host: process.env.DB_HOST || 'localhost',
-    port: Number(process.env.DB_PORT || 3306),
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
+    ...connectionOptions(),
     multipleStatements: true,
     decimalNumbers: true,
   });
@@ -224,7 +224,7 @@ async function seed(conn, log) {
       'INSERT INTO users (name,email,password_hash,role,location,status,created_at) VALUES (?,?,?,?,?,?,?)',
       [name, email, hash, role, location, 'Aktif', joined || new Date()]
     );
-    log(`Akun contoh: ${email} / ${pw}`);
+    log('Akun contoh berhasil dibuat.');
   }
   const author = userId['ayupatricia@gmail.com'];
   const warehouse = userId['aliyah@gmail.com'];
