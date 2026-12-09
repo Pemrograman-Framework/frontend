@@ -24,16 +24,26 @@ the current database; it is not permission to change a deployed database.
   protected CA file; the runtime adapter continues to use `DB_SSL_CA`.
 - Generate and validate the client with `npm run prisma:generate` and
   `npm run prisma:validate`.
-- The root `postinstall` and production build scripts generate the ignored runtime
-  client required by the backend, including on deployment platforms that bundle
-  the API after dependency installation.
+- Prisma generates the standard `@prisma/client` package in `node_modules`.
+  The runtime imports that package rather than compiling generated client source
+  into a separate module, avoiding a Vercel serverless bundling failure.
+- From the repository root, run `npm run prisma:generate`. When the Vercel root
+  directory is `backend`, its package also provides `npm run prisma:generate`.
+- The root and backend package build scripts both generate the client. The root
+  build then runs Next.js; the backend build prepares the API runtime only.
+- Vercel's explicit `buildCommand` in `vercel.json` runs `npm run build`, which
+  resolves to the correct build script for either configured root directory.
+- Vercel runtime skips the local database bootstrap, which can create/alter tables
+  and seed sample records. Provision and verify the database schema separately
+  before using data/auth routes; the Vercel health endpoint does not require DB
+  access.
 - Run `npm run prisma:generate` after dependency installation and before starting
-  the backend. The checked-in source schema generates ignored TypeScript and
-  JavaScript client output; generated code is intentionally not committed.
+  the backend. Generated client code is intentionally not committed.
 
 ## Dependency audit status
 
-Prisma ORM and its MariaDB adapter are pinned to 7.10.1. Prisma 7.10.1 depends on
+Prisma ORM and its MariaDB adapter are pinned to 7.10.1 in both package manifests.
+Prisma 7.10.1 depends on
 `effect@3.20.0`, which is affected by an upstream ReDoS advisory. The root manifest
 overrides that dependency to the compatible patched `effect@3.22.1`; Prisma
 validation, generation, and the complete `npm audit` pass with this override.

@@ -109,3 +109,13 @@ State and hook responsibilities:
 - No safe MySQL test database or deployment evidence was supplied. Database-backed
   smoke tests, external deployment, public URL, and online availability remain
   unverified/uncheckable.
+
+
+## Update 2026-12-09 (perubahan kompatibel ke belakang)
+
+- **#18** Zod (`backend/validation/schemas.js`, `src/lib/schemas.js`) dan React Hook Form (`Crud.jsx`, `Login.jsx`, `Users.jsx`) dipakai untuk validasi form dan input API (422 bila tidak valid).
+- **#13** `backend/utils/response.js` menambahkan `success`, `data`, `error` ke semua JSON `/api`; key lama (`status`, `message`, `items`, ...) tetap ada.
+- **#17** `GET /api/data`: Staff/Staff Gudang hanya menerima akunnya sendiri; Manager/Admin menerima semua. Query baca dipisah ke `backend/dal/dataAccess.js`.
+- **#8** Daftar supplier di-cache in-memory 60 detik (per instance) dan dihapus saat supplier diubah. Respons `/api` tetap `no-store` di level HTTP. Ini bukan `revalidate` Next.js.
+- **Belum dikerjakan:** #1 (data fetching Server Component), #11 sisa pemecahan service, #12 migrasi runtime ke TypeScript, #19 upload cloud (dikecualikan).
+- Verifikasi: 20 test lolos, `next build` lolos, smoke browser dengan API palsu. Belum diuji terhadap MySQL asli.

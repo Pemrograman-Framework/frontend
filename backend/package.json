@@ -3,13 +3,27 @@
   "private": true,
   "type": "commonjs",
   "description": "Backend Express + MySQL.",
+  "scripts": {
+    "build": "npm run prisma:generate",
+    "postinstall": "npm run prisma:generate",
+    "prisma:generate": "prisma generate --schema prisma/schema.prisma"
+  },
   "dependencies": {
+    "@prisma/adapter-mariadb": "7.10.1",
+    "@prisma/client": "7.10.1",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
+    "mariadb": "3.5.5",
     "mysql2": "^3.24.6",
-    "nodemailer": "^10.6.4"
+    "nodemailer": "^10.6.4",
+    "prisma": "7.10.1",
+    "typescript": "5.9.3",
+    "zod": "^4.6.7"
+  },
+  "overrides": {
+    "effect": "3.22.1"
   }
 }

@@ -8,6 +8,7 @@ const { SECRET, COOKIE } = authMw;
 const { isProd } = require('../config');
 const { wrap, httpError } = require('../utils/http');
 const { sendPasswordResetCode } = require('../utils/mailer');
+const schemas = require('../validation/schemas');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -22,13 +23,13 @@ const publicUser = (u) => ({
 
 // POST /api/auth/login
 router.post('/login', wrap(async (req, res) => {
-  const { email, password } = req.body || {};
-  const errors = {};
-  if (!email || !EMAIL_RE.test(String(email).trim())) errors.email = 'Email tidak valid. Contoh: aliyah@gmail.com.';
-  if (!password || String(password).length < 8) errors.password = 'Kata sandi minimal 8 karakter.';
-  if (Object.keys(errors).length) {
+  const parsed = schemas.loginSchema.safeParse(req.body && typeof req.body === 'object' ? req.body : {});
+  if (!parsed.success) {
+    const errors = {};
+    for (const issue of parsed.error.issues) errors[issue.path.join('.')] = errors[issue.path.join('.')] || issue.message;
     return res.status(422).json({ status: 'error', message: 'Mohon perbaiki data yang ditandai merah.', errors });
   }
+  const { email, password } = parsed.data;
 
   const user = await users.findByEmail(String(email).trim().toLowerCase());
   const ok = user && (await bcrypt.compare(String(password), user.passwordHash));

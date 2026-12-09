@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { LayoutDashboard, FileText, AlertTriangle, Database, Users as UsersIcon, LogOut, Bell, Search, Check } from 'lucide-react'
 import useStoredState from '../../hooks/useStoredState.js'
 import { seed } from '../../data.js'
-import { apiBaseUrl } from '../../lib/api.js'
+import { apiBaseUrl, unwrap, errorMessage } from '../../lib/api.js'
 import { Brand, Modal } from './ui/ui.jsx'
 import Login from '../(auth)/login/components/Login.jsx'
 import Dashboard from '../dashboard/components/Dashboard.jsx'
@@ -58,8 +58,9 @@ export default function App() {
         if (!response.ok) throw new Error('Backend tidak dapat memuat data.')
         return response.json()
       })
-      .then((data) => {
+      .then((body) => {
         if (!active) return
+        const data = unwrap(body)
         dbRef.current = data
         setDb(data)
         setApiError('')
@@ -96,8 +97,9 @@ export default function App() {
       throw new Error('Sesi berakhir. Silakan masuk kembali.')
     }
     const data = await response.json().catch(() => ({}))
-    if (!response.ok) throw new Error(data.message || 'Perubahan gagal disimpan ke backend.')
-    if (op.method === 'POST' && data.item) idMap.current[key + ':' + op.item.id] = data.item.id
+    if (!response.ok) throw new Error(errorMessage(data, 'Perubahan gagal disimpan ke backend.'))
+    const created = data.item || (data.data && data.data.item)
+    if (op.method === 'POST' && created) idMap.current[key + ':' + op.item.id] = created.id
   }
   const reload = async () => {
     try {
@@ -105,7 +107,7 @@ export default function App() {
         credentials: 'include',
       })
       if (!response.ok) return
-      const data = await response.json()
+      const data = unwrap(await response.json())
       dbRef.current = data
       setDb(data)
     } catch {}

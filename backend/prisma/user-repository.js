@@ -8,7 +8,7 @@ const USER_FIELDS = {
 };
 
 /**
- * @param {import('../../generated-runtime/prisma/client.js').PrismaClient} prisma
+ * @param {import('@prisma/client').PrismaClient} prisma
  */
 function createUserRepository(prisma) {
   return {

@@ -17,11 +17,12 @@
     "test": "node --test",
     "lint": "oxlint",
     "typecheck:backend": "npm run prisma:generate && tsc --noEmit --project backend/tsconfig.json && tsc --noEmit --project backend/tsconfig.auth.json",
-    "prisma:generate": "prisma generate --schema backend/prisma/schema.prisma && tsc --project backend/prisma/tsconfig.runtime.json",
+    "prisma:generate": "prisma generate --schema backend/prisma/schema.prisma",
     "prisma:validate": "prisma validate --schema backend/prisma/schema.prisma",
     "preview": "next start"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
     "@prisma/adapter-mariadb": "7.10.1",
     "@prisma/client": "7.10.1",
     "bcryptjs": "^2.4.3",
@@ -35,7 +36,9 @@
     "next": "^16.5.1",
     "nodemailer": "^10.6.4",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "react-hook-form": "^7.93.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",

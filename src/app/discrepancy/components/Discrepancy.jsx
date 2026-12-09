@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { ArrowLeft, Image, CheckCircle2, Eye } from 'lucide-react'
 import { Badge, Pager } from '../../components/ui/ui.jsx'
 import { rp } from '../../../data.js'
-import { apiBaseUrl } from '../../../lib/api.js'
 
 export default function Discrepancy({ c }) {
   const { db, set, go, notify, q, sub } = c
@@ -14,7 +13,7 @@ export default function Discrepancy({ c }) {
 
   if (sub) {
     if (!d) return <><button className="btn" onClick={() => go('/discrepancy')}><ArrowLeft size={14} /> Kembali ke Daftar Discrepancy</button><p className="empty">Laporan discrepancy tidak ditemukan.</p></>
-    const photoUrl = d.foto ? new URL(d.foto, apiBaseUrl).toString() : ''
+    const photoUrl = d.foto || ''
     const photoContent = photoUrl && failedPhotoUrl !== photoUrl
       ? <div className="photo photo-image"><img src={photoUrl} alt={`Bukti foto discrepancy ${d.id}`} onError={() => setFailedPhotoUrl(photoUrl)} /></div>
       : <div className="photo"><Image size={22} />{photoUrl ? 'Foto bukti gagal dimuat' : 'Foto bukti belum dilampirkan'}</div>

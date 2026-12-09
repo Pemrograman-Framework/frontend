@@ -1,19 +1,45 @@
+'use client'
+
 import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { Search, Plus, Pencil, Trash2 } from 'lucide-react'
 import { Modal, Pager } from '../ui/ui.jsx'
 
+// Form tambah/ubah: React Hook Form + skema Zod. Dipasang hanya saat modal terbuka sehingga state form selalu bersih.
+function CrudForm({ fields, schema, initial, onSubmit, onCancel }) {
+  const { register, handleSubmit, formState: { errors } } = useForm({
+    resolver: schema ? zodResolver(schema) : undefined,
+    defaultValues: initial,
+  })
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid2">
+      {fields.map((f) => (
+        <div key={f.k} className={`field ${errors[f.k] ? 'bad' : ''} ${f.full ? 'full' : ''}`}>
+          <label>{f.l}{f.req && ' *'}</label>
+          {f.opts ? <select {...register(f.k)}><option value="">Pilih {f.l}</option>{f.opts.map((o) => <option key={o}>{o}</option>)}</select>
+            : f.area ? <textarea rows={3} {...register(f.k)} />
+            : <input type={f.type === 'number' ? 'number' : 'text'} {...register(f.k)} />}
+          {errors[f.k] && <small className="msg">{errors[f.k].message}</small>}
+        </div>))}
+      <div className="mfoot full"><button type="button" className="btn" onClick={onCancel}>Batal</button><button className="btn primary">Simpan</button></div>
+    </form>
+  )
+}
+
 // Tabel + form tambah/ubah/hapus generik untuk Supplier, Produk, dan User
-export default function Crud({ rows, cols, fields, blank, onSave, onDelete, name, addLabel, extra, extraModal, sub, canManage = true }) {
-  const [q, setQ] = useState(''), [page, setPage] = useState(1), [edit, setEdit] = useState(null), [form, setForm] = useState({}), [err, setErr] = useState({}), [del, setDel] = useState(null)
+export default function Crud({ rows, cols, fields, blank, schema, onSave, onDelete, name, addLabel, extra, extraModal, sub, canManage = true }) {
+  const [q, setQ] = useState(''), [page, setPage] = useState(1), [edit, setEdit] = useState(null), [del, setDel] = useState(null)
   const list = rows.filter((r) => JSON.stringify(r).toLowerCase().includes(q.toLowerCase()))
   const view = list.slice((page - 1) * 5, page * 5)
-  const open = (r) => { setEdit(r || 'new'); setForm(r || blank); setErr({}) }
-  const submit = (e) => {
-    e.preventDefault()
-    const n = {}
-    fields.forEach((f) => { if (f.req && !String(form[f.k] ?? '').trim()) n[f.k] = `Kolom ${f.l.toLowerCase()} belum diisi.`; else if (f.type === 'email' && form[f.k] && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form[f.k])) n[f.k] = 'Format email tidak valid.' })
-    setErr(n)
-    if (!Object.keys(n).length) { onSave({ ...form, id: form.id || Date.now() }, edit === 'new'); setEdit(null) }
+  const open = (r) => setEdit(r || 'new')
+  const submit = (values) => {
+    // Hasil validasi berupa string; kolom bertipe number dikonversi kembali ke angka sebelum disimpan.
+    const nums = Object.fromEntries(fields.filter((f) => f.type === 'number').map((f) => [f.k, Number(values[f.k])]))
+    const base = edit === 'new' ? blank : edit
+    const merged = { ...base, ...values, ...nums }
+    onSave({ ...merged, id: merged.id || Date.now() }, edit === 'new')
+    setEdit(null)
   }
   return (
     <>
@@ -29,17 +55,7 @@ export default function Crud({ rows, cols, fields, blank, onSave, onDelete, name
       </div>
       {edit && (
         <Modal title={edit === 'new' ? addLabel : `Edit ${name}`} onClose={() => setEdit(null)} w={520}>
-          <form onSubmit={submit} noValidate className="grid2">
-            {fields.map((f) => (
-              <div key={f.k} className={`field ${err[f.k] ? 'bad' : ''} ${f.full ? 'full' : ''}`}>
-                <label>{f.l}{f.req && ' *'}</label>
-                {f.opts ? <select value={form[f.k] || ''} onChange={(e) => setForm({ ...form, [f.k]: e.target.value })}><option value="">Pilih {f.l}</option>{f.opts.map((o) => <option key={o}>{o}</option>)}</select>
-                  : f.area ? <textarea rows={3} value={form[f.k] || ''} onChange={(e) => setForm({ ...form, [f.k]: e.target.value })} />
-                  : <input type={f.type === 'number' ? 'number' : 'text'} value={form[f.k] ?? ''} onChange={(e) => setForm({ ...form, [f.k]: f.type === 'number' ? +e.target.value : e.target.value })} />}
-                {err[f.k] && <small className="msg">{err[f.k]}</small>}
-              </div>))}
-            <div className="mfoot full"><button type="button" className="btn" onClick={() => setEdit(null)}>Batal</button><button className="btn primary">Simpan</button></div>
-          </form>
+          <CrudForm fields={fields} schema={schema} initial={edit === 'new' ? blank : edit} onSubmit={submit} onCancel={() => setEdit(null)} />
         </Modal>)}
       {del && (
         <Modal title={`Hapus ${name}?`} sub={`Data ${del.nama || del.email || del.sku || name} akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.`} onClose={() => setDel(null)}>
